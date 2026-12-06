@@ -120,12 +120,11 @@ aqi = get_val("pm25_ch1", "real_time_aqi")
 if aqi is not None:
     wc_params["aqi"] = round(aqi)
 
-# Ovlhčení listů (Weathercloud vyžaduje číslovaný kanál leafwet01)
+# Ovlhčení listů: převod z procent Ecowitt (0-100 %) na index Weathercloud (0-15)
 leaf_1 = get_val("leaf_ch1", "leaf_wetness")
 if leaf_1 is not None:
-    wc_params["leaf"] = round(leaf_1)
-    wc_params["leaf01"] = round(leaf_1)
-
+    wc_params["leafwet"] = round((leaf_1 / 100.0) * 15)
+    
 # 2. Odeslání dat na Weathercloud
 wc_url = "https://api." + "weathercloud.net/v01/set"
 wc_resp = requests.get(wc_url, params=wc_params, headers=headers)
