@@ -1,11 +1,8 @@
-yaml
 name: Ecowitt to Weathercloud Sync
 
 on:
   schedule:
-    # Spouští se každých 5 minut
     - cron: '*/5 * * * *'
-  # Umožní spustit skript i ručně tlačítkem pro otestování
   workflow_dispatch:
 
 jobs:
