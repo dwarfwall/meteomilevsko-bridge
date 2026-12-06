@@ -123,8 +123,8 @@ if aqi is not None:
 # Ovlhčení listů (Weathercloud vyžaduje číslovaný kanál leafwet01)
 leaf_1 = get_val("leaf_ch1", "leaf_wetness")
 if leaf_1 is not None:
-    wc_params["leafwet"] = round(leaf_1)
-    wc_params["leafwet01"] = round(leaf_1)
+    wc_params["leaf"] = round(leaf_1)
+    wc_params["leaf01"] = round(leaf_1)
 
 # 2. Odeslání dat na Weathercloud
 wc_url = "https://api." + "weathercloud.net/v01/set"
