@@ -1,0 +1,33 @@
+yaml
+name: Ecowitt to Weathercloud Sync
+
+on:
+  schedule:
+    # Spouští se každých 5 minut
+    - cron: '*/5 * * * *'
+  # Umožní spustit skript i ručně tlačítkem pro otestování
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stažení kódu
+        uses: actions/checkout@v4
+
+      - name: Nastavení Pythonu
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalace knihovny requests
+        run: pip install requests
+
+      - name: Spuštění přenosu dat
+        env:
+          ECOWITT_APP_KEY: ${{ secrets.ECOWITT_APP_KEY }}
+          ECOWITT_API_KEY: ${{ secrets.ECOWITT_API_KEY }}
+          ECOWITT_MAC: ${{ secrets.ECOWITT_MAC }}
+          WC_WID: ${{ secrets.WC_WID }}
+          WC_KEY: ${{ secrets.WC_KEY }}
+        run: python sync.py
