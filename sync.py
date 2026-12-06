@@ -1,7 +1,6 @@
 import os
 import requests
 
-# Načtení a vyčištění klíčů od případných mezer
 APP_KEY = os.environ["ECOWITT_APP_KEY"].strip()
 API_KEY = os.environ["ECOWITT_API_KEY"].strip()
 MAC = os.environ["ECOWITT_MAC"].strip()
@@ -19,21 +18,18 @@ headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 }
 
-raw_resp = requests.get(ecowitt_url, headers=headers)
-print("HTTP stav Ecowitt:", raw_resp.status_code)
-
-try:
-    resp = raw_resp.json()
-except Exception:
-    print("Ecowitt nevrátil JSON. Odpověď serveru:", raw_resp.text[:500])
-    exit(1)
-
+resp = requests.get(ecowitt_url, headers=headers).json()
 if resp.get("code") != 0:
     print("Chyba z Ecowitt API:", resp)
     exit(1)
 
 data = resp.get("data", {})
-print("Dostupné sekce čidel z Ecowitt:", list(data.keys()))
+print("Dostupné sekce čidel:", list(data.keys()))
+
+# Vypíše přesný obsah sekcí pro ovzduší a listy (pro kontrolu)
+for k, v in data.items():
+    if "pm25" in k or "leaf" in k:
+        print(f"Detail {k}:", v)
 
 def get_val(section, key):
     try:
@@ -48,27 +44,21 @@ wc_params = {
     "type": "201"
 }
 
-temp_f = get_val("outdoor", "temperature")
-if temp_f is not None:
-    temp_c = (temp_f - 32) * 5.0 / 9.0
-    wc_params["temp"] = round(temp_c * 10)
-
-hum = get_val("outdoor", "humidity")
-if hum is not None:
-    wc_params["hum"] = round(hum)
-
-barom_in = get_val("pressure", "relative")
-if barom_in is not None:
-    barom_hpa = barom_in * 33.86389
-    wc_params["bar"] = round(barom_hpa * 10)
-
+# Kvalita ovzduší PM2.5 CH1 (hodnota i AQI index)
 pm25 = get_val("pm25_ch1", "pm25")
 if pm25 is not None:
     wc_params["pm25"] = round(pm25 * 10)
 
-soil_1 = get_val("soil_ch1", "soilmoisture")
-if soil_1 is not None:
-    wc_params["soilmoist"] = round(soil_1)
+aqi = get_val("pm25_ch1", "real_time_aqi")
+if aqi is not None:
+    wc_params["aqi"] = round(aqi)
+
+# Ovlhčení listů (zkontroluje kanály 1 až 4)
+for ch in range(1, 5):
+    leaf = get_val(f"leaf_ch{ch}", "leaf_wetness")
+    if leaf is not None:
+        wc_params["leafwet"] = round(leaf)
+        break
 
 # 2. Odeslání dat na Weathercloud
 wc_url = "https://api." + "weathercloud.net/set"
