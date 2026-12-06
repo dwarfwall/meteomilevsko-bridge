@@ -109,7 +109,7 @@ if leaf_1 is not None:
     wc_params["leafwet"] = round(leaf_1)
 
 # 2. Odeslání dat na Weathercloud
-wc_url = "https://api." + "weathercloud.net/set"
+wc_url = "https://api." + "weathercloud.net/v01/set"
 wc_resp = requests.get(wc_url, params=wc_params, headers=headers)
 print("Odeslané parametry:", wc_params)
 print("Odpověď Weathercloud:", wc_resp.status_code, wc_resp.text)
