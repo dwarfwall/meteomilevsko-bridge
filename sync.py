@@ -9,8 +9,9 @@ WC_WID = os.environ["WC_WID"].strip()
 WC_KEY = os.environ["WC_KEY"].strip()
 
 # 1. Stažení aktuálních dat z Ecowitt API v3
+ecowitt_base = "https://api." + "ecowitt.net/api/v3/device/real_time"
 ecowitt_url = (
-    f"https://ecowitt.net"
+    f"{ecowitt_base}"
     f"?application_key={APP_KEY}&api_key={API_KEY}&mac={MAC}&call_back=all"
 )
 
@@ -70,7 +71,7 @@ if soil_1 is not None:
     wc_params["soilmoist"] = round(soil_1)
 
 # 2. Odeslání dat na Weathercloud
-wc_url = "https://weathercloud.net"
+wc_url = "https://api." + "weathercloud.net/set"
 wc_resp = requests.get(wc_url, params=wc_params, headers=headers)
 print("Odeslané parametry:", wc_params)
 print("Odpověď Weathercloud:", wc_resp.status_code, wc_resp.text)
