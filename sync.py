@@ -95,18 +95,36 @@ soil_1 = get_val("soil_ch1", "soilmoisture")
 if soil_1 is not None:
     wc_params["soilmoist"] = round(soil_1)
 
-# Doplňková čidla: Kvalita ovzduší (PM2.5 + AQI) a Ovlhčení listů
+# Doplnění rosného bodu a pocitové teploty z Ecowitt (pokud jsou dostupné)
+dew_f = get_val("outdoor", "dew_point")
+if dew_f is not None:
+    wc_params["dew"] = round(((dew_f - 32) * 5.0 / 9.0) * 10)
+
+feels_f = get_val("outdoor", "feels_like")
+if feels_f is not None:
+    wc_params["chill"] = round(((feels_f - 32) * 5.0 / 9.0) * 10)
+    wc_params["heat"] = round(((feels_f - 32) * 5.0 / 9.0) * 10)
+
+# Vlhkost půdy (kanál 1)
+soil_1 = get_val("soil_ch1", "soilmoisture")
+if soil_1 is not None:
+    wc_params["soilmoist"] = round(soil_1)
+    wc_params["soilmoist01"] = round(soil_1)
+
+# Kvalita ovzduší: PM2.5 + AQI
 pm25 = get_val("pm25_ch1", "pm25")
 if pm25 is not None:
-    wc_params["pm25"] = round(pm25 * 10)
+    wc_params["pm25"] = round(pm25)
 
 aqi = get_val("pm25_ch1", "real_time_aqi")
 if aqi is not None:
     wc_params["aqi"] = round(aqi)
 
+# Ovlhčení listů (Weathercloud vyžaduje číslovaný kanál leafwet01)
 leaf_1 = get_val("leaf_ch1", "leaf_wetness")
 if leaf_1 is not None:
     wc_params["leafwet"] = round(leaf_1)
+    wc_params["leafwet01"] = round(leaf_1)
 
 # 2. Odeslání dat na Weathercloud
 wc_url = "https://api." + "weathercloud.net/v01/set"
